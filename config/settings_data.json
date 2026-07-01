@@ -1,0 +1,69 @@
+{
+  "current": {
+    "color_primary": "#1a1a1a",
+    "color_secondary": "#c8a97e",
+    "color_accent": "#e8d5b7",
+    "color_background": "#ffffff",
+    "color_text": "#1a1a1a",
+    "color_text_muted": "#666666",
+    "font_heading": "playfair_display_n4",
+    "font_body": "inter_n4",
+    "font_size_base": 16,
+    "page_width": 1280,
+    "grid_gap": 24,
+    "logo_width": 160,
+    "sticky_header": true,
+    "header_bg": "#ffffff",
+    "footer_bg": "#1a1a1a",
+    "footer_text": "#ffffff",
+    "footer_tagline": "<p>Style is not just what you wear — it's who you are.</p>",
+    "seo_structured_data": true,
+    "seo_breadcrumbs": true,
+    "seo_separator": "–",
+    "social_instagram": "",
+    "social_facebook": "",
+    "social_twitter": "",
+    "social_tiktok": "",
+    "social_pinterest": ""
+  },
+  "sections": {
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "show_announcement": true,
+        "announcement_text": "Free shipping on orders over $100 · New arrivals weekly"
+      }
+    },
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "shop_links": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Shop",
+            "menu": "main-menu"
+          }
+        },
+        "help_links": {
+          "type": "link_list",
+          "settings": {
+            "heading": "Help",
+            "menu": "footer"
+          }
+        },
+        "contact": {
+          "type": "text",
+          "settings": {
+            "heading": "Contact",
+            "content": "<p>hello@urbansaga.com<br>Mon–Fri 9am–6pm EST</p>"
+          }
+        }
+      },
+      "block_order": ["shop_links", "help_links", "contact"],
+      "settings": {
+        "show_powered_by": false
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+<section class="section newsletter" id="shopify-section-{{ section.id }}">
+  <div class="container">
+    <div class="newsletter__inner">
+      <h2 class="newsletter__title">{{ section.settings.heading }}</h2>
+      <p class="newsletter__subtitle">{{ section.settings.subheading }}</p>
+
+      {%- form 'customer', id: 'newsletter-form-{{ section.id }}' -%}
+        {%- if form.posted_successfully? -%}
+          <div class="notice notice--success" role="alert">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>{{ section.settings.success_message }}</span>
+          </div>
+        {%- else -%}
+          <div class="newsletter__form" data-newsletter-form>
+            <input
+              type="hidden"
+              name="contact[tags]"
+              value="newsletter">
+            <input
+              type="email"
+              name="contact[email]"
+              id="newsletter-email-{{ section.id }}"
+              class="newsletter__form-input"
+              placeholder="{{ section.settings.placeholder }}"
+              required
+              autocomplete="email"
+              aria-label="{{ section.settings.placeholder }}">
+            <button type="submit" class="btn btn--primary" id="newsletter-submit-{{ section.id }}">
+              {{ section.settings.button_label }}
+            </button>
+          </div>
+          <p class="newsletter__disclaimer">{{ section.settings.disclaimer }}</p>
+        {%- endif -%}
+      {%- endform -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Newsletter",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Join the Urban Saga"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Subscribe for early access, exclusive drops, and style inspiration delivered to your inbox."
+    },
+    {
+      "type": "text",
+      "id": "placeholder",
+      "label": "Email Placeholder",
+      "default": "Your email address"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button Label",
+      "default": "Subscribe"
+    },
+    {
+      "type": "text",
+      "id": "success_message",
+      "label": "Success Message",
+      "default": "Thanks for subscribing! Check your inbox for a welcome gift."
+    },
+    {
+      "type": "text",
+      "id": "disclaimer",
+      "label": "Disclaimer",
+      "default": "No spam ever. Unsubscribe anytime. By subscribing you agree to our Privacy Policy."
+    }
+  ],
+  "presets": [
+    { "name": "Newsletter" }
+  ]
+}
+{% endschema %}

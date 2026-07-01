@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "main": {
+      "type": "collection-main",
+      "settings": {
+        "products_per_page": 24,
+        "columns_desktop": "4",
+        "show_sort": true,
+        "show_quick_add": true
+      }
+    }
+  },
+  "order": ["main"]
+}

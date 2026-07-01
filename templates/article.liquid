@@ -1,0 +1,80 @@
+{% render 'breadcrumbs' %}
+
+<article class="section" itemscope itemtype="https://schema.org/BlogPosting">
+  <meta itemprop="datePublished" content="{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S' }}">
+  <meta itemprop="dateModified" content="{{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S' }}">
+  <meta itemprop="author" content="{{ article.author }}">
+
+  <div class="container">
+    <div style="max-width:780px;margin-inline:auto">
+
+      <!-- Header -->
+      <header style="margin-bottom:2rem;text-align:center">
+        {%- if article.tags.size > 0 -%}
+          <p class="section-header__eyebrow">{{ article.tags.first }}</p>
+        {%- endif -%}
+        <h1 style="font-size:clamp(1.75rem,4vw,3rem);line-height:1.15;margin-bottom:1rem" itemprop="headline">{{ article.title }}</h1>
+        <p style="font-size:.875rem;color:var(--color-text-muted)">
+          By {{ article.author }} &nbsp;·&nbsp; {{ article.published_at | date: "%B %d, %Y" }}
+          {%- if article.comments_count > 0 %} &nbsp;·&nbsp; {{ article.comments_count }} comments{%- endif -%}
+        </p>
+      </header>
+
+      <!-- Featured Image -->
+      {%- if article.image -%}
+        <div style="aspect-ratio:16/9;overflow:hidden;border-radius:10px;margin-bottom:2.5rem">
+          <img
+            src="{{ article.image | image_url: width: 1200 }}"
+            srcset="{{ article.image | image_url: width: 800 }} 800w, {{ article.image | image_url: width: 1200 }} 1200w"
+            sizes="(min-width: 900px) 780px, 100vw"
+            alt="{{ article.image.alt | default: article.title | escape }}"
+            loading="eager"
+            width="{{ article.image.width }}"
+            height="{{ article.image.height }}"
+            itemprop="image"
+            style="width:100%;height:100%;object-fit:cover">
+        </div>
+      {%- endif -%}
+
+      <!-- Content -->
+      <div class="rte page-layout" style="padding:0" itemprop="articleBody">
+        {{ article.content }}
+      </div>
+
+      <!-- Tags -->
+      {%- if article.tags.size > 0 -%}
+        <div style="margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid rgba(0,0,0,.08)">
+          <span style="font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin-right:.5rem">Tags:</span>
+          {%- for tag in article.tags -%}
+            <a href="{{ blog.url }}/tagged/{{ tag | handle }}" style="display:inline-block;margin:.25rem;padding:.25rem .75rem;background:var(--color-accent);border-radius:3px;font-size:.8rem">{{ tag }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <!-- Share -->
+      <div class="product-share" style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid rgba(0,0,0,.08)">
+        <span>Share this article:</span>
+        <div class="product-share__links">
+          <a class="product-share__link" href="https://www.facebook.com/sharer.php?u={{ canonical_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Facebook">{%- render 'icon', icon: 'facebook' -%}</a>
+          <a class="product-share__link" href="https://twitter.com/intent/tweet?url={{ canonical_url | url_encode }}&text={{ article.title | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Twitter">{%- render 'icon', icon: 'twitter' -%}</a>
+          <a class="product-share__link" href="https://pinterest.com/pin/create/button/?url={{ canonical_url | url_encode }}&description={{ article.title | url_encode }}{% if article.image %}&media={{ article.image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}" target="_blank" rel="noopener" aria-label="Pin on Pinterest">{%- render 'icon', icon: 'pinterest' -%}</a>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav style="display:flex;justify-content:space-between;margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(0,0,0,.08);gap:1rem;flex-wrap:wrap">
+        {%- if blog.previous_article -%}
+          <a href="{{ blog.previous_article.url }}" style="font-size:.875rem;display:flex;align-items:center;gap:.35rem;color:var(--color-text-muted)">
+            {%- render 'icon', icon: 'chevron-left' -%} Previous Post
+          </a>
+        {%- endif -%}
+        {%- if blog.next_article -%}
+          <a href="{{ blog.next_article.url }}" style="font-size:.875rem;display:flex;align-items:center;gap:.35rem;color:var(--color-text-muted);margin-left:auto">
+            Next Post {%- render 'icon', icon: 'chevron-right' -%}
+          </a>
+        {%- endif -%}
+      </nav>
+
+    </div>
+  </div>
+</article>

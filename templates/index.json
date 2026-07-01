@@ -1,0 +1,132 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "New Arrivals — Summer 2026",
+            "heading": "Define Your Saga",
+            "subheading": "Elevate your everyday with curated fashion that tells your story.",
+            "btn1_label": "Shop New Arrivals",
+            "btn2_label": "Explore Lookbook",
+            "text_alignment": "left"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "The Urban Edit",
+            "heading": "Style That Moves With You",
+            "subheading": "From morning coffee to midnight events — dressed for every chapter.",
+            "btn1_label": "Shop The Edit",
+            "btn2_label": "Our Story",
+            "text_alignment": "center"
+          }
+        }
+      },
+      "block_order": ["slide_1", "slide_2"],
+      "settings": {
+        "height_desktop": 720,
+        "height_mobile": 520,
+        "autoplay_speed": 5
+      }
+    },
+    "features": {
+      "type": "features-strip",
+      "blocks": {
+        "feat_1": { "type": "feature", "settings": { "icon": "truck", "title": "Free Shipping", "text": "On orders over $100" } },
+        "feat_2": { "type": "feature", "settings": { "icon": "return", "title": "Easy Returns", "text": "30-day hassle-free returns" } },
+        "feat_3": { "type": "feature", "settings": { "icon": "shield", "title": "Secure Checkout", "text": "SSL encrypted & safe" } },
+        "feat_4": { "type": "feature", "settings": { "icon": "star", "title": "Quality Guarantee", "text": "Curated premium pieces" } }
+      },
+      "block_order": ["feat_1", "feat_2", "feat_3", "feat_4"],
+      "settings": {}
+    },
+    "collections": {
+      "type": "featured-collections",
+      "blocks": {
+        "col_1": { "type": "collection", "settings": { "featured": true } },
+        "col_2": { "type": "collection", "settings": {} },
+        "col_3": { "type": "collection", "settings": {} }
+      },
+      "block_order": ["col_1", "col_2", "col_3"],
+      "settings": {
+        "eyebrow": "Shop By Category",
+        "heading": "Explore Our Collections",
+        "columns": "3"
+      }
+    },
+    "featured_products": {
+      "type": "featured-products",
+      "settings": {
+        "eyebrow": "Bestsellers",
+        "heading": "Most Loved Pieces",
+        "subheading": "Styles our community keeps coming back to.",
+        "products_to_show": 4,
+        "show_quick_add": true,
+        "show_view_all": true
+      }
+    },
+    "brand_story": {
+      "type": "rich-text",
+      "settings": {
+        "eyebrow": "Our Philosophy",
+        "heading": "Fashion is Your Story. We're Just the Author.",
+        "content": "<p>Urban Saga was born from a belief that great style shouldn't be complicated. We curate pieces that blend effortlessly into your life — whether you're commanding a boardroom, exploring the city, or unwinding with friends. Every thread tells a story. What's yours?</p>",
+        "btn_label": "Discover Our Story",
+        "btn_url": "/pages/about",
+        "btn_style": "btn--ghost",
+        "alignment": "center",
+        "bg_color": "#faf9f7"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "rev_1": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "text": "The quality is absolutely stunning. I get compliments every time I wear Urban Saga. My definitive go-to for elevated everyday fashion.",
+            "name": "Sarah M.",
+            "location": "New York, NY"
+          }
+        },
+        "rev_2": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "text": "Finally found a brand that understands what modern style means. The fits are perfect and the fabrics feel luxurious without the luxury price tag.",
+            "name": "James K.",
+            "location": "Los Angeles, CA"
+          }
+        },
+        "rev_3": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "text": "Ordered three times in the last month. The customer service is exceptional and every piece has exceeded my expectations. Worth every penny.",
+            "name": "Priya R.",
+            "location": "Chicago, IL"
+          }
+        }
+      },
+      "block_order": ["rev_1", "rev_2", "rev_3"],
+      "settings": {
+        "eyebrow": "Customer Love",
+        "heading": "What Our Community Says"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "heading": "Join the Urban Saga",
+        "subheading": "Subscribe for early access, exclusive drops, and style inspo delivered to your inbox. Get 10% off your first order.",
+        "button_label": "Subscribe & Save 10%"
+      }
+    }
+  },
+  "order": ["hero", "features", "collections", "featured_products", "brand_story", "testimonials", "newsletter"]
+}

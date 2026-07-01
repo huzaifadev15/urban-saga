@@ -1,0 +1,126 @@
+{% render 'breadcrumbs' %}
+
+<div class="section">
+  <div class="container">
+    <h1 style="font-size:clamp(1.5rem,3vw,2.25rem);margin-bottom:2rem">Your Cart</h1>
+
+    {%- if cart.item_count > 0 -%}
+      <form action="/cart" method="post">
+        <div style="display:grid;grid-template-columns:1fr;gap:2rem" class="cart-layout">
+
+          <!-- Cart Items -->
+          <div>
+            <table style="width:100%;border-collapse:collapse" role="table">
+              <thead>
+                <tr style="border-bottom:2px solid rgba(0,0,0,.08)">
+                  <th style="text-align:left;padding-bottom:.75rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600" scope="col">Product</th>
+                  <th style="text-align:center;padding-bottom:.75rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600" scope="col">Quantity</th>
+                  <th style="text-align:right;padding-bottom:.75rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.08em;font-weight:600" scope="col">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for item in cart.items -%}
+                  <tr style="border-bottom:1px solid rgba(0,0,0,.06)">
+                    <td style="padding:1.25rem 0">
+                      <div style="display:flex;gap:1rem;align-items:flex-start">
+                        <a href="{{ item.url }}" style="flex-shrink:0;width:80px;height:107px;display:block;border-radius:6px;overflow:hidden;background:var(--color-accent)">
+                          {%- if item.image -%}
+                            <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" loading="lazy" width="80" height="107" style="width:100%;height:100%;object-fit:cover">
+                          {%- endif -%}
+                        </a>
+                        <div>
+                          <a href="{{ item.url }}" style="font-weight:600;font-size:.95rem">{{ item.product.title }}</a>
+                          {%- unless item.variant.title == 'Default Title' -%}
+                            <p style="font-size:.8rem;color:var(--color-text-muted);margin-top:.25rem">{{ item.variant.title }}</p>
+                          {%- endunless -%}
+                          {%- if item.unit_price -%}
+                            <p style="font-size:.8rem;color:var(--color-text-muted);margin-top:.25rem">{{ item.unit_price | money }} / {{ item.unit_price_measurement.reference_value }}{{ item.unit_price_measurement.reference_unit }}</p>
+                          {%- endif -%}
+                          <a href="{{ item.url_to_remove }}" style="font-size:.75rem;color:var(--color-text-muted);margin-top:.5rem;display:inline-block;text-decoration:underline">Remove</a>
+                        </div>
+                      </div>
+                    </td>
+                    <td style="text-align:center;padding:1.25rem .5rem">
+                      <div class="qty-selector" style="display:inline-flex;margin:auto">
+                        <button type="button" class="qty-selector__btn" data-qty-dec aria-label="Decrease">−</button>
+                        <input
+                          type="number"
+                          class="qty-selector__input"
+                          name="updates[]"
+                          value="{{ item.quantity }}"
+                          min="0"
+                          aria-label="Quantity for {{ item.title | escape }}">
+                        <button type="button" class="qty-selector__btn" data-qty-inc aria-label="Increase">+</button>
+                      </div>
+                    </td>
+                    <td style="text-align:right;padding:1.25rem 0;font-weight:600">{{ item.final_line_price | money }}</td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+
+            <div style="margin-top:1rem;display:flex;gap:.75rem;flex-wrap:wrap">
+              <button type="submit" name="update" class="btn btn--ghost btn--sm">Update Cart</button>
+              <a href="/collections/all" class="btn btn--ghost btn--sm">Continue Shopping</a>
+            </div>
+          </div>
+
+          <!-- Summary -->
+          <div style="background:#fafafa;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:1.75rem;height:fit-content">
+            <h2 style="font-size:1.1rem;margin-bottom:1.5rem">Order Summary</h2>
+
+            {%- if cart.cart_level_discount_applications.size > 0 -%}
+              {%- for discount in cart.cart_level_discount_applications -%}
+                <div style="display:flex;justify-content:space-between;margin-bottom:.75rem;font-size:.9rem;color:#27ae60">
+                  <span>Discount ({{ discount.title }})</span>
+                  <span>−{{ discount.total_allocated_amount | money }}</span>
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+
+            <div style="display:flex;justify-content:space-between;margin-bottom:1rem;padding-top:.75rem;border-top:1px solid rgba(0,0,0,.08);font-weight:700;font-size:1.1rem">
+              <span>Subtotal</span>
+              <span>{{ cart.total_price | money }}</span>
+            </div>
+            <p style="font-size:.8rem;color:var(--color-text-muted);margin-bottom:1.5rem">Shipping and taxes calculated at checkout</p>
+
+            <div style="display:flex;flex-direction:column;gap:.75rem;margin-bottom:1rem">
+              <input
+                type="text"
+                name="discount"
+                placeholder="Discount code"
+                class="form-input"
+                style="font-size:.875rem">
+            </div>
+
+            <a href="/checkout" class="btn btn--primary btn--full btn--lg" style="margin-bottom:.75rem">
+              Checkout →
+            </a>
+            <div style="text-align:center;font-size:.8rem;color:var(--color-text-muted)">
+              {%- for type in shop.enabled_payment_types -%}
+                {{ type | payment_type_svg_tag: class: 'payment-icon', style: 'display:inline;height:20px;margin:0 3px;opacity:.6' }}
+              {%- endfor -%}
+            </div>
+          </div>
+
+        </div>
+      </form>
+
+    {%- else -%}
+      <div style="text-align:center;padding:5rem 2rem">
+        <div style="width:80px;height:80px;margin:0 auto 1.5rem;color:rgba(0,0,0,.15)">
+          {%- render 'icon', icon: 'bag' -%}
+        </div>
+        <h2 style="margin-bottom:.75rem">Your cart is empty</h2>
+        <p style="color:var(--color-text-muted);margin-bottom:2rem">Looks like you haven't added anything to your cart yet.</p>
+        <a href="/collections/all" class="btn btn--primary btn--lg">Start Shopping</a>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+<style>
+  @media (min-width: 768px) {
+    .cart-layout { grid-template-columns: 1fr 380px !important; }
+  }
+</style>

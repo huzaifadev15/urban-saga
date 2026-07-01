@@ -1,0 +1,72 @@
+{% render 'breadcrumbs' %}
+
+<div class="section">
+  <div class="container">
+    <div class="section-header" style="margin-bottom:2.5rem">
+      <h1 class="section-header__title">{{ blog.title }}</h1>
+    </div>
+
+    <div class="blog-grid">
+      {%- for article in blog.articles -%}
+        <article class="article-card" itemscope itemtype="https://schema.org/BlogPosting">
+          <meta itemprop="datePublished" content="{{ article.published_at | date: '%Y-%m-%dT%H:%M:%S' }}">
+          <meta itemprop="author" content="{{ article.author }}">
+
+          <div class="article-card__image">
+            <a href="{{ article.url }}">
+              {%- if article.image -%}
+                <img
+                  src="{{ article.image | image_url: width: 600 }}"
+                  srcset="{{ article.image | image_url: width: 400 }} 400w, {{ article.image | image_url: width: 600 }} 600w"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                  alt="{{ article.image.alt | default: article.title | escape }}"
+                  loading="lazy"
+                  width="{{ article.image.width }}"
+                  height="{{ article.image.height }}"
+                  itemprop="image">
+              {%- else -%}
+                <div style="width:100%;height:100%;background:var(--color-accent)"></div>
+              {%- endif -%}
+            </a>
+          </div>
+
+          {%- if article.tags.size > 0 -%}
+            <p class="article-card__tag">{{ article.tags.first }}</p>
+          {%- endif -%}
+
+          <h2 class="article-card__title" itemprop="headline">
+            <a href="{{ article.url }}">{{ article.title }}</a>
+          </h2>
+
+          {%- if article.excerpt != blank -%}
+            <p class="article-card__excerpt">{{ article.excerpt | strip_html | truncate: 120 }}</p>
+          {%- endif -%}
+
+          <p class="article-card__meta">
+            {{ article.published_at | date: "%B %d, %Y" }} &nbsp;·&nbsp; {{ article.author }}
+          </p>
+        </article>
+      {%- endfor -%}
+    </div>
+
+    {%- if paginate.pages > 1 -%}
+      {%- paginate blog.articles by 9 -%}
+        <nav class="pagination" aria-label="Blog pagination">
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="pagination__item">‹ Newer</a>
+          {%- endif -%}
+          {%- for part in paginate.parts -%}
+            {%- if part.is_link -%}
+              <a href="{{ part.url }}" class="pagination__item">{{ part.title }}</a>
+            {%- else -%}
+              <span class="pagination__item{% if part.title == paginate.current_page %} is-active{% endif %}">{{ part.title }}</span>
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="pagination__item">Older ›</a>
+          {%- endif -%}
+        </nav>
+      {%- endpaginate -%}
+    {%- endif -%}
+  </div>
+</div>

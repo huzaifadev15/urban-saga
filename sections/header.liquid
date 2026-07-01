@@ -1,0 +1,228 @@
+{%- if section.settings.show_announcement and section.settings.announcement_text != blank -%}
+<div class="announcement-bar" role="region" aria-label="Announcement">
+  <p>
+    {%- if section.settings.announcement_link != blank -%}
+      <a href="{{ section.settings.announcement_link }}">{{ section.settings.announcement_text }}</a>
+    {%- else -%}
+      {{ section.settings.announcement_text }}
+    {%- endif -%}
+  </p>
+</div>
+{%- endif -%}
+
+<header class="site-header" role="banner">
+  <div class="container">
+    <div class="header__inner">
+
+      <!-- Logo -->
+      <div class="header__logo">
+        <a href="/" aria-label="{{ shop.name }}">
+          {%- if settings.logo -%}
+            <img
+              src="{{ settings.logo | image_url: width: 320 }}"
+              srcset="{{ settings.logo | image_url: width: 160 }} 160w, {{ settings.logo | image_url: width: 320 }} 320w"
+              sizes="{{ settings.logo_width }}px"
+              alt="{{ shop.name }}"
+              width="{{ settings.logo_width }}"
+              height="{{ settings.logo_width | divided_by: settings.logo.aspect_ratio | round }}"
+              loading="eager">
+          {%- else -%}
+            <span class="header__logo-text">{{ shop.name }}</span>
+          {%- endif -%}
+        </a>
+      </div>
+
+      <!-- Desktop Nav -->
+      <nav class="header__nav" role="navigation" aria-label="Main navigation">
+        {%- for link in section.settings.menu.links -%}
+          {%- if link.links.size > 0 -%}
+            <div class="nav-item">
+              <a href="{{ link.url }}" aria-haspopup="true" aria-expanded="false">
+                {{ link.title }}
+                <svg width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true" style="display:inline;margin-left:3px">
+                  <path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </a>
+              <ul class="nav-item__dropdown" role="list">
+                {%- for child in link.links -%}
+                  <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- else -%}
+            <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="header__actions">
+        <!-- Search -->
+        <button class="header__action-btn" data-search-open aria-label="Search" aria-controls="search-modal" aria-expanded="false">
+          {%- render 'icon', icon: 'search' -%}
+        </button>
+
+        <!-- Account -->
+        {%- if shop.customer_accounts_enabled -%}
+          <a class="header__action-btn" href="{% if customer %}/account{% else %}/account/login{% endif %}" aria-label="{% if customer %}My Account{% else %}Log in{% endif %}">
+            {%- render 'icon', icon: 'account' -%}
+          </a>
+        {%- endif -%}
+
+        <!-- Cart -->
+        <button class="header__action-btn" data-cart-open aria-label="Cart ({{ cart.item_count }} items)" aria-controls="cart-drawer" aria-expanded="false">
+          {%- render 'icon', icon: 'cart' -%}
+          <span class="cart-badge" data-cart-count data-count="{{ cart.item_count }}" aria-live="polite">{{ cart.item_count }}</span>
+        </button>
+
+        <!-- Mobile Hamburger -->
+        <button class="header__menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav">
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Nav Drawer -->
+<nav class="mobile-nav" id="mobile-nav" role="navigation" aria-label="Mobile navigation" aria-hidden="true">
+  <div class="mobile-nav__header">
+    <span style="font-family:var(--font-heading,serif);font-size:1.1rem;font-weight:700">Menu</span>
+    <button class="mobile-nav__close" aria-label="Close menu">
+      {%- render 'icon', icon: 'close' -%}
+    </button>
+  </div>
+  <ul class="mobile-nav__list" role="list">
+    {%- for link in section.settings.menu.links -%}
+      <li>
+        <a href="{{ link.url }}"{% if link.active %} aria-current="page"{% endif %}>{{ link.title }}</a>
+        {%- if link.links.size > 0 -%}
+          <ul style="padding-left:1rem;margin-top:.25rem">
+            {%- for child in link.links -%}
+              <li><a href="{{ child.url }}" style="font-size:.9rem;padding:.65rem 1rem">{{ child.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+  <div class="mobile-nav__footer">
+    {%- if shop.customer_accounts_enabled -%}
+      <a href="{% if customer %}/account{% else %}/account/login{% endif %}" class="btn btn--ghost btn--full">
+        {%- if customer -%}My Account{%- else -%}Log In{%- endif -%}
+      </a>
+    {%- endif -%}
+  </div>
+</nav>
+
+<!-- Search Modal -->
+<div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="Search">
+  <div class="search-modal__inner">
+    <div class="search-modal__header">
+      {%- render 'icon', icon: 'search' -%}
+      <input
+        type="search"
+        class="search-modal__input"
+        placeholder="Search products…"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        aria-label="Search for products">
+      <button class="search-modal__close" data-search-close aria-label="Close search">
+        {%- render 'icon', icon: 'close' -%}
+      </button>
+    </div>
+    <div class="search-modal__results" role="listbox" aria-label="Search results"></div>
+  </div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Shopping cart">
+  <div class="cart-drawer__header">
+    <h2 class="cart-drawer__title">Your Cart</h2>
+    <button class="cart-drawer__close" data-cart-close aria-label="Close cart">
+      {%- render 'icon', icon: 'close' -%}
+    </button>
+  </div>
+  <div class="cart-drawer__body">
+    <div class="shipping-progress">
+      <p class="shipping-progress__text">Add <strong>{{ 10000 | minus: cart.total_price | money }}</strong> more for free shipping</p>
+      <div class="shipping-progress__bar" role="progressbar" aria-valuenow="{{ cart.total_price | times: 100 | divided_by: 10000 }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="shipping-progress__fill" style="width:{{ cart.total_price | times: 100 | divided_by: 10000 }}%"></div>
+      </div>
+    </div>
+    {%- if cart.item_count == 0 -%}
+      <div class="cart-drawer__empty">
+        {%- render 'icon', icon: 'bag' -%}
+        <p>Your cart is empty</p>
+        <a href="/collections/all" class="btn btn--dark btn--sm">Start Shopping</a>
+      </div>
+    {%- else -%}
+      {%- for item in cart.items -%}
+        <div class="cart-item" data-key="{{ item.key }}">
+          <div class="cart-item__image">
+            {%- if item.image -%}
+              <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.title | escape }}" loading="lazy" width="80" height="107">
+            {%- endif -%}
+          </div>
+          <div class="cart-item__details">
+            <div class="cart-item__title">{{ item.product.title }}</div>
+            {%- unless item.variant.title == 'Default Title' -%}
+              <div class="cart-item__variant">{{ item.variant.title }}</div>
+            {%- endunless -%}
+            <div style="margin-top:.5rem;display:flex;align-items:center;gap:.5rem">
+              <button class="cart-qty-btn" data-action="decrease" data-key="{{ item.key }}" aria-label="Decrease quantity">−</button>
+              <span style="font-size:.875rem;font-weight:600">{{ item.quantity }}</span>
+              <button class="cart-qty-btn" data-action="increase" data-key="{{ item.key }}" aria-label="Increase quantity">+</button>
+              <button class="cart-qty-btn" data-action="remove" data-key="{{ item.key }}" style="font-size:.75rem;color:var(--color-text-muted);margin-left:.35rem" aria-label="Remove item">Remove</button>
+            </div>
+          </div>
+          <div class="cart-item__price">{{ item.final_line_price | money }}</div>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+  <div class="cart-drawer__footer">
+    <div class="cart-subtotal">
+      <span class="cart-subtotal__label">Subtotal</span>
+      <span class="cart-subtotal__amount">{{ cart.total_price | money }}</span>
+    </div>
+    <p style="font-size:.78rem;color:var(--color-text-muted);margin-bottom:1rem">Shipping and taxes calculated at checkout</p>
+    <a href="/checkout" class="btn btn--primary btn--full cart-drawer__checkout">Checkout</a>
+    <button class="cart-drawer__continue" data-cart-close>Continue Shopping</button>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_announcement",
+      "label": "Show Announcement Bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement Text",
+      "default": "Free shipping on orders over $100 · Use code SAGA10 for 10% off"
+    },
+    {
+      "type": "url",
+      "id": "announcement_link",
+      "label": "Announcement Link"
+    }
+  ]
+}
+{% endschema %}

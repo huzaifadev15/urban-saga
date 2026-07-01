@@ -1,0 +1,113 @@
+{%- comment -%}
+  Renders a product card.
+  Usage: {% render 'product-card', product: product, show_quick_add: true %}
+{%- endcomment -%}
+
+{%- assign featured_media = product.featured_media -%}
+{%- assign second_media = product.media[1] -%}
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+<article class="product-card" itemscope itemtype="https://schema.org/Product">
+  <meta itemprop="name" content="{{ product.title | escape }}">
+  <meta itemprop="url" content="{{ product.url }}">
+  {%- if current_variant.sku != blank -%}<meta itemprop="sku" content="{{ current_variant.sku }}">{%- endif -%}
+
+  <div class="product-card__media">
+    {%- if featured_media -%}
+      <img
+        src="{{ featured_media | image_url: width: 400 }}"
+        srcset="{{ featured_media | image_url: width: 200 }} 200w,
+                {{ featured_media | image_url: width: 400 }} 400w,
+                {{ featured_media | image_url: width: 600 }} 600w"
+        sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+        alt="{{ featured_media.alt | default: product.title | escape }}"
+        loading="lazy"
+        width="{{ featured_media.width }}"
+        height="{{ featured_media.height }}"
+        itemprop="image">
+      {%- if second_media -%}
+        <div class="product-card__media-secondary">
+          <img
+            src="{{ second_media | image_url: width: 400 }}"
+            alt="{{ second_media.alt | default: product.title | escape }}"
+            loading="lazy"
+            width="{{ second_media.width }}"
+            height="{{ second_media.height }}">
+        </div>
+      {%- endif -%}
+    {%- else -%}
+      <div style="width:100%;height:100%;background:var(--color-accent);display:flex;align-items:center;justify-content:center;">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1.5">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+        </svg>
+      </div>
+    {%- endif -%}
+
+    <!-- Badges -->
+    <div class="product-card__badges" aria-label="Product badges">
+      {%- if product.available == false -%}
+        <span class="badge badge--soldout">Sold Out</span>
+      {%- elsif product.compare_at_price > product.price -%}
+        {%- assign discount = product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price -%}
+        <span class="badge badge--sale">-{{ discount }}%</span>
+      {%- elsif product.created_at > 'now' | date: '%s' | minus: 2592000 | date: '%Y-%m-%dT%H:%M:%SZ' -%}
+        <span class="badge badge--new">New</span>
+      {%- endif -%}
+    </div>
+
+    <!-- Wishlist -->
+    <button
+      class="header__action-btn product-card__wishlist"
+      style="position:absolute;top:.5rem;right:.5rem;z-index:5;background:rgba(255,255,255,.85);backdrop-filter:blur(4px)"
+      data-wishlist-btn="{{ product.id }}"
+      aria-label="Add to wishlist">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+    </button>
+
+    {%- if show_quick_add != false and product.available -%}
+      <div class="product-card__quick-add">
+        <form action="/cart/add" method="post" data-quick-add-form>
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+          <button type="submit" class="btn btn--primary btn--full btn--sm" data-quick-add-btn>
+            Quick Add
+          </button>
+        </form>
+      </div>
+    {%- endif -%}
+  </div>
+
+  <div class="product-card__info">
+    {%- if product.vendor != blank -%}
+      <p class="product-card__vendor">{{ product.vendor }}</p>
+    {%- endif -%}
+
+    <h3 class="product-card__title" itemprop="name">
+      <a href="{{ product.url }}" aria-label="{{ product.title | escape }}">{{ product.title }}</a>
+    </h3>
+
+    {%- if product.metafields.reviews.rating -%}
+      <div class="product-card__rating" aria-label="Rating: {{ product.metafields.reviews.rating.value }} out of 5">
+        {%- for i in (1..5) -%}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="{%- if i <= product.metafields.reviews.rating.value -%}#f59e0b{%- else -%}rgba(0,0,0,.15){%- endif -%}">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="product-card__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+      <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
+      <meta itemprop="availability" content="{% if product.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}">
+      {%- if product.compare_at_price > product.price -%}
+        <span class="price price--sale" itemprop="price" content="{{ current_variant.price | divided_by: 100.0 }}">{{ current_variant.price | money }}</span>
+        <span class="price price--compare" aria-label="Regular price">{{ current_variant.compare_at_price | money }}</span>
+      {%- else -%}
+        <span class="price" itemprop="price" content="{{ current_variant.price | divided_by: 100.0 }}">
+          {%- if product.price_varies -%}From {{ product.price_min | money }}{%- else -%}{{ current_variant.price | money }}{%- endif -%}
+        </span>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

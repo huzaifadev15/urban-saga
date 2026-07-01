@@ -1,0 +1,10 @@
+[environments.development]
+theme = "Urban Saga"
+store = "urban-saga.myshopify.com"
+ignore = [
+  "config/settings_data.json"
+]
+
+[environments.production]
+theme = "Urban Saga"
+store = "urban-saga.myshopify.com"

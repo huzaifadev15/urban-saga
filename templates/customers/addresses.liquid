@@ -1,0 +1,55 @@
+<div class="section">
+  <div class="container">
+    <div style="max-width:700px;margin-inline:auto">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap;justify-content:space-between">
+        <h1 style="font-size:1.5rem">My Addresses</h1>
+        <button class="btn btn--dark btn--sm" onclick="document.getElementById('new-address-form').style.display='block';this.style.display='none'">
+          + Add New Address
+        </button>
+      </div>
+
+      <!-- New Address Form -->
+      <div id="new-address-form" style="display:none;background:#fafafa;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:1.75rem;margin-bottom:2rem">
+        <h2 style="font-size:1rem;margin-bottom:1.25rem">New Address</h2>
+        {%- form 'customer_address', customer.new_address -%}
+          {%- render 'address-form', form: form -%}
+          <div style="display:flex;gap:.75rem;margin-top:1rem;flex-wrap:wrap">
+            <button type="submit" class="btn btn--primary btn--sm">Save Address</button>
+            <button type="button" class="btn btn--ghost btn--sm" onclick="document.getElementById('new-address-form').style.display='none'">Cancel</button>
+          </div>
+        {%- endform -%}
+      </div>
+
+      <!-- Existing Addresses -->
+      {%- for address in customer.addresses -%}
+        <div style="background:#fafafa;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:1.5rem;margin-bottom:1.25rem">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem">
+            <address style="font-style:normal;font-size:.9rem;line-height:1.6">
+              <strong>{{ address.name }}</strong><br>
+              {{ address.formatted | newline_to_br }}
+            </address>
+            <div style="display:flex;gap:.5rem;flex-shrink:0">
+              {%- if address == customer.default_address -%}
+                <span class="badge badge--new">Default</span>
+              {%- endif -%}
+            </div>
+          </div>
+          <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
+            {%- unless address == customer.default_address -%}
+              <form method="post" action="/account/addresses/{{ address.id }}">
+                <input type="hidden" name="_method" value="put">
+                <input type="hidden" name="address[default]" value="true">
+                <button type="submit" class="btn btn--ghost btn--sm">Set as Default</button>
+              </form>
+            {%- endunless -%}
+            <form method="post" action="/account/addresses/{{ address.id }}">
+              <input type="hidden" name="_method" value="delete">
+              <button type="submit" class="btn btn--ghost btn--sm" onclick="return confirm('Remove this address?')">Remove</button>
+            </form>
+          </div>
+        </div>
+      {%- endfor -%}
+
+    </div>
+  </div>
+</div>

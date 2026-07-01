@@ -1,0 +1,67 @@
+<section class="features-strip" id="shopify-section-{{ section.id }}">
+  <div class="container">
+    <div class="features-strip__grid">
+      {%- for block in section.blocks -%}
+        <div class="feature-item" {{ block.shopify_attributes }}>
+          <div class="feature-item__icon">
+            {%- render 'icon', icon: block.settings.icon -%}
+          </div>
+          <p class="feature-item__title">{{ block.settings.title }}</p>
+          <p class="feature-item__text">{{ block.settings.text }}</p>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Features Strip",
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Truck / Shipping" },
+            { "value": "shield", "label": "Shield / Guarantee" },
+            { "value": "return", "label": "Return / Refresh" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "star", "label": "Star" },
+            { "value": "check", "label": "Check" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Free Shipping"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "On orders over $100"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Features Strip",
+      "blocks": [
+        { "type": "feature", "settings": { "icon": "truck", "title": "Free Shipping", "text": "On orders over $100" } },
+        { "type": "feature", "settings": { "icon": "return", "title": "Easy Returns", "text": "30-day hassle-free returns" } },
+        { "type": "feature", "settings": { "icon": "shield", "title": "Secure Checkout", "text": "SSL encrypted & safe" } },
+        { "type": "feature", "settings": { "icon": "star", "title": "Quality Guarantee", "text": "Curated premium pieces" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

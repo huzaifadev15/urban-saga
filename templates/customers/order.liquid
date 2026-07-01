@@ -1,0 +1,82 @@
+<div class="section">
+  <div class="container">
+    <div style="max-width:780px;margin-inline:auto">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:2rem;flex-wrap:wrap">
+        <a href="/account" style="color:var(--color-text-muted);font-size:.875rem;display:flex;align-items:center;gap:.3rem">{%- render 'icon', icon: 'chevron-left' -%} Back to Account</a>
+      </div>
+
+      <h1 style="font-size:1.5rem;margin-bottom:.5rem">Order {{ order.name }}</h1>
+      <p style="color:var(--color-text-muted);font-size:.875rem;margin-bottom:2rem">Placed on {{ order.created_at | date: "%B %d, %Y at %I:%M %p" }}</p>
+
+      <div style="display:flex;gap:1rem;margin-bottom:2rem;flex-wrap:wrap">
+        <span class="badge {% if order.financial_status == 'paid' %}badge--new{% else %}badge--sale{% endif %}">{{ order.financial_status_label }}</span>
+        <span class="badge badge--soldout">{{ order.fulfillment_status_label }}</span>
+      </div>
+
+      <!-- Items -->
+      {%- for line in order.line_items -%}
+        <div class="cart-item" style="padding:1rem 0;border-bottom:1px solid rgba(0,0,0,.06)">
+          <div class="cart-item__image" style="width:70px;height:93px">
+            {%- if line.image -%}
+              <img src="{{ line.image | image_url: width: 140 }}" alt="{{ line.title | escape }}" loading="lazy" width="70" height="93">
+            {%- endif -%}
+          </div>
+          <div class="cart-item__details">
+            <div class="cart-item__title">{{ line.product.title | default: line.title }}</div>
+            {%- unless line.variant.title == 'Default Title' -%}
+              <div class="cart-item__variant">{{ line.variant.title }}</div>
+            {%- endunless -%}
+            <div class="cart-item__variant">Qty: {{ line.quantity }}</div>
+          </div>
+          <div class="cart-item__price">{{ line.final_line_price | money }}</div>
+        </div>
+      {%- endfor -%}
+
+      <!-- Totals -->
+      <div style="margin-top:1.5rem;background:#fafafa;border:1px solid rgba(0,0,0,.07);border-radius:8px;padding:1.25rem">
+        <div style="display:flex;justify-content:space-between;padding:.4rem 0;font-size:.875rem">
+          <span style="color:var(--color-text-muted)">Subtotal</span>
+          <span>{{ order.subtotal_price | money }}</span>
+        </div>
+        {%- for discount in order.cart_level_discount_applications -%}
+          <div style="display:flex;justify-content:space-between;padding:.4rem 0;font-size:.875rem;color:#27ae60">
+            <span>Discount ({{ discount.title }})</span>
+            <span>−{{ discount.total_allocated_amount | money }}</span>
+          </div>
+        {%- endfor -%}
+        <div style="display:flex;justify-content:space-between;padding:.4rem 0;font-size:.875rem">
+          <span style="color:var(--color-text-muted)">Shipping</span>
+          <span>{{ order.shipping_price | money }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.4rem 0;font-size:.875rem">
+          <span style="color:var(--color-text-muted)">Tax</span>
+          <span>{{ order.tax_price | money }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;padding:.75rem 0;font-weight:700;border-top:1px solid rgba(0,0,0,.1);margin-top:.5rem">
+          <span>Total</span>
+          <span>{{ order.total_price | money }}</span>
+        </div>
+      </div>
+
+      <!-- Addresses -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2rem">
+        {%- if order.billing_address -%}
+          <div>
+            <h3 style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">Billing Address</h3>
+            <address style="font-style:normal;font-size:.875rem;color:var(--color-text-muted);line-height:1.6">
+              {{ order.billing_address.formatted | newline_to_br }}
+            </address>
+          </div>
+        {%- endif -%}
+        {%- if order.shipping_address -%}
+          <div>
+            <h3 style="font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem">Shipping Address</h3>
+            <address style="font-style:normal;font-size:.875rem;color:var(--color-text-muted);line-height:1.6">
+              {{ order.shipping_address.formatted | newline_to_br }}
+            </address>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>

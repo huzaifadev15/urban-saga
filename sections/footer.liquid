@@ -1,0 +1,147 @@
+<footer class="site-footer" role="contentinfo">
+  <div class="container">
+    <div class="footer__top">
+
+      <!-- Brand Column -->
+      <div class="footer__brand">
+        <div class="footer__logo">
+          {%- if settings.logo -%}
+            <img src="{{ settings.logo | image_url: width: 200 }}" alt="{{ shop.name }}" width="160" loading="lazy">
+          {%- else -%}
+            {{ shop.name }}
+          {%- endif -%}
+        </div>
+        <div class="footer__brand-text">
+          {{ settings.footer_tagline }}
+        </div>
+        <div class="footer__social">
+          {%- if settings.social_instagram != blank -%}
+            <a class="footer__social-link" href="{{ settings.social_instagram }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+              {%- render 'icon', icon: 'instagram' -%}
+            </a>
+          {%- endif -%}
+          {%- if settings.social_facebook != blank -%}
+            <a class="footer__social-link" href="{{ settings.social_facebook }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+              {%- render 'icon', icon: 'facebook' -%}
+            </a>
+          {%- endif -%}
+          {%- if settings.social_twitter != blank -%}
+            <a class="footer__social-link" href="{{ settings.social_twitter }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter">
+              {%- render 'icon', icon: 'twitter' -%}
+            </a>
+          {%- endif -%}
+          {%- if settings.social_tiktok != blank -%}
+            <a class="footer__social-link" href="{{ settings.social_tiktok }}" target="_blank" rel="noopener noreferrer" aria-label="TikTok">
+              {%- render 'icon', icon: 'tiktok' -%}
+            </a>
+          {%- endif -%}
+          {%- if settings.social_pinterest != blank -%}
+            <a class="footer__social-link" href="{{ settings.social_pinterest }}" target="_blank" rel="noopener noreferrer" aria-label="Pinterest">
+              {%- render 'icon', icon: 'pinterest' -%}
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <!-- Link Columns -->
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'link_list' -%}
+          <div class="footer__col" {{ block.shopify_attributes }}>
+            <h3 class="footer__col-title">{{ block.settings.heading }}</h3>
+            {%- if block.settings.menu != blank -%}
+              <ul class="footer__links" role="list">
+                {%- for link in block.settings.menu.links -%}
+                  <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+        {%- elsif block.type == 'text' -%}
+          <div class="footer__col" {{ block.shopify_attributes }}>
+            <h3 class="footer__col-title">{{ block.settings.heading }}</h3>
+            <div style="font-size:.875rem;color:rgba(255,255,255,.7);line-height:1.7">
+              {{ block.settings.content }}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+    </div>
+
+    <div class="footer__bottom">
+      <p class="footer__copyright">
+        &copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.
+        {%- if section.settings.show_powered_by -%}
+          Powered by <a href="https://www.shopify.com" target="_blank" rel="noopener" style="color:rgba(255,255,255,.4)">Shopify</a>
+        {%- endif -%}
+      </p>
+      <div class="footer__payment" aria-label="Payment methods accepted">
+        <!-- Payment icons (SVG sprites would go here in production) -->
+        {%- for type in shop.enabled_payment_types -%}
+          {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_powered_by",
+      "label": "Show 'Powered by Shopify'",
+      "default": false
+    }
+  ],
+  "blocks": [
+    {
+      "type": "link_list",
+      "name": "Link Column",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Links"
+        },
+        {
+          "type": "link_list",
+          "id": "menu",
+          "label": "Menu"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "Text Block",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Contact"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "Content",
+          "default": "<p>hello@urbansaga.com<br>+1 (800) 123-4567</p>"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer",
+      "blocks": [
+        { "type": "link_list" },
+        { "type": "link_list" },
+        { "type": "text" }
+      ]
+    }
+  ]
+}
+{% endschema %}

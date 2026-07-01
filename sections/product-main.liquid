@@ -1,0 +1,336 @@
+{%- render 'breadcrumbs' -%}
+
+<section class="section product-page" id="shopify-section-{{ section.id }}">
+  <div class="container">
+    <div class="product-layout" itemscope itemtype="https://schema.org/Product">
+      <meta itemprop="name" content="{{ product.title | escape }}">
+      <meta itemprop="url" content="{{ canonical_url }}">
+      <link itemprop="availability" href="{% if product.available %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}">
+
+      <!-- Gallery -->
+      <div class="product-gallery">
+        <div class="product-gallery__main" id="product-gallery-main">
+          {%- if product.featured_media -%}
+            <img
+              src="{{ product.featured_media | image_url: width: 800 }}"
+              srcset="{{ product.featured_media | image_url: width: 400 }} 400w,
+                      {{ product.featured_media | image_url: width: 800 }} 800w,
+                      {{ product.featured_media | image_url: width: 1200 }} 1200w"
+              sizes="(min-width: 1024px) 55vw, (min-width: 768px) 50vw, 100vw"
+              alt="{{ product.featured_media.alt | default: product.title | escape }}"
+              loading="eager"
+              width="{{ product.featured_media.width }}"
+              height="{{ product.featured_media.height }}"
+              itemprop="image">
+          {%- else -%}
+            <div style="width:100%;height:100%;background:var(--color-accent);display:flex;align-items:center;justify-content:center">
+              <span style="color:rgba(0,0,0,.3)">No image</span>
+            </div>
+          {%- endif -%}
+        </div>
+
+        {%- if product.media.size > 1 -%}
+          <div class="product-gallery__thumbs" role="list" aria-label="Product images">
+            {%- for media in product.media limit: 10 -%}
+              <button
+                class="product-gallery__thumb{% if forloop.first %} is-active{% endif %}"
+                data-src="{{ media | image_url: width: 800 }}"
+                data-srcset="{{ media | image_url: width: 400 }} 400w, {{ media | image_url: width: 800 }} 800w"
+                aria-label="View image {{ forloop.index }}"
+                role="listitem">
+                <img
+                  src="{{ media | image_url: width: 120 }}"
+                  alt="{{ media.alt | default: product.title | escape }}"
+                  loading="lazy"
+                  width="120"
+                  height="160">
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Product Info -->
+      <div class="product-info">
+        {%- if section.settings.show_vendor and product.vendor != blank -%}
+          <p class="product-info__vendor">{{ product.vendor }}</p>
+        {%- endif -%}
+
+        <h1 class="product-info__title" itemprop="name">{{ product.title }}</h1>
+
+        {%- if section.settings.show_rating and product.metafields.reviews.rating -%}
+          <div class="product-rating" aria-label="Rating: {{ product.metafields.reviews.rating.value }} out of 5">
+            <div class="product-rating__stars">
+              {%- for i in (1..5) -%}
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" fill="{% if i <= product.metafields.reviews.rating.value %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              {%- endfor -%}
+            </div>
+            <span class="product-rating__count">({{ product.metafields.reviews.rating_count.value | default: 0 }} reviews)</span>
+          </div>
+        {%- endif -%}
+
+        <div class="product-info__price" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+          <meta itemprop="priceCurrency" content="{{ cart.currency.iso_code }}">
+          <meta itemprop="price" content="{{ product.selected_or_first_available_variant.price | divided_by: 100.0 }}">
+          {%- if product.compare_at_price > product.price -%}
+            <span class="price price--sale" id="product-price">{{ product.selected_or_first_available_variant.price | money }}</span>
+            <span class="price price--compare" id="product-compare-price">{{ product.selected_or_first_available_variant.compare_at_price | money }}</span>
+            {%- assign savings = product.compare_at_price | minus: product.price -%}
+            <span class="badge badge--sale">Save {{ savings | money }}</span>
+          {%- else -%}
+            <span class="price" id="product-price" data-product-price>{{ product.selected_or_first_available_variant.price | money }}</span>
+          {%- endif -%}
+        </div>
+
+        <!-- Product Form -->
+        {%- form 'product', product, id: 'product-form', data-product-form: '' -%}
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+
+          <!-- Variant Data for JS -->
+          <script type="application/json" data-variant-json>
+            {{ product.variants | json }}
+          </script>
+
+          <!-- Options -->
+          <div class="product-options">
+            {%- for option in product.options_with_values -%}
+              <fieldset>
+                <legend class="option-label">
+                  {{ option.name }}
+                  <span id="option-value-{{ option.position }}">{{ option.selected_value }}</span>
+                </legend>
+                {%- if option.name == 'Color' or option.name == 'Colour' -%}
+                  <div class="option-swatches">
+                    {%- for value in option.values -%}
+                      <button
+                        type="button"
+                        class="option-swatch{% if value == option.selected_value %} is-selected{% endif %}"
+                        data-option-btn
+                        data-option="{{ option.position }}"
+                        data-value="{{ value | escape }}"
+                        title="{{ value }}"
+                        aria-label="{{ value }}"
+                        aria-pressed="{% if value == option.selected_value %}true{% else %}false{% endif %}"
+                        style="background:{{ value | downcase | replace: ' ', '' }}">
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- else -%}
+                  <div class="option-buttons">
+                    {%- for value in option.values -%}
+                      <button
+                        type="button"
+                        class="option-btn{% if value == option.selected_value %} is-selected{% endif %}"
+                        data-option-btn
+                        data-option="{{ option.position }}"
+                        data-value="{{ value | escape }}"
+                        aria-pressed="{% if value == option.selected_value %}true{% else %}false{% endif %}">
+                        {{ value }}
+                      </button>
+                    {%- endfor -%}
+                  </div>
+                {%- endif -%}
+              </fieldset>
+            {%- endfor -%}
+          </div>
+
+          <!-- Quantity + ATC -->
+          <div class="product-actions">
+            <div class="qty-selector" aria-label="Quantity">
+              <button type="button" class="qty-selector__btn" data-qty-dec aria-label="Decrease quantity">−</button>
+              <input
+                type="number"
+                class="qty-selector__input"
+                name="quantity"
+                value="1"
+                min="1"
+                aria-label="Quantity">
+              <button type="button" class="qty-selector__btn" data-qty-inc aria-label="Increase quantity">+</button>
+            </div>
+            <button
+              type="submit"
+              class="btn btn--primary btn-atc"
+              data-atc-btn
+              {% unless product.available %}disabled{% endunless %}>
+              {%- if product.available -%}Add to Cart{%- else -%}Sold Out{%- endif -%}
+            </button>
+          </div>
+
+          <!-- Buy Now -->
+          {%- if section.settings.show_buy_now -%}
+            {{- form | payment_button -}}
+          {%- endif -%}
+
+        {%- endform -%}
+
+        <!-- Trust badges -->
+        <div class="features-strip__grid" style="margin-top:1rem;text-align:center">
+          <div class="feature-item">
+            <div class="feature-item__icon" style="width:28px;height:28px">{%- render 'icon', icon: 'truck' -%}</div>
+            <p class="feature-item__title" style="font-size:.75rem">Free Shipping over $100</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item__icon" style="width:28px;height:28px">{%- render 'icon', icon: 'return' -%}</div>
+            <p class="feature-item__title" style="font-size:.75rem">30-Day Returns</p>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item__icon" style="width:28px;height:28px">{%- render 'icon', icon: 'shield' -%}</div>
+            <p class="feature-item__title" style="font-size:.75rem">Secure Checkout</p>
+          </div>
+        </div>
+
+        <!-- Product Meta -->
+        <div class="product-meta">
+          {%- if product.selected_or_first_available_variant.sku != blank -%}
+            <p>SKU: <span>{{ product.selected_or_first_available_variant.sku }}</span></p>
+          {%- endif -%}
+          {%- if product.vendor != blank -%}
+            <p>Brand: <span>{{ product.vendor }}</span></p>
+          {%- endif -%}
+          {%- if product.type != blank -%}
+            <p>Category: <span>{{ product.type }}</span></p>
+          {%- endif -%}
+          {%- if product.tags.size > 0 -%}
+            <p>Tags:
+              {%- for tag in product.tags -%}
+                <a href="/collections/all/{{ tag | handle }}" style="color:var(--color-secondary)">{{ tag }}</a>{% unless forloop.last %}, {% endunless %}
+              {%- endfor -%}
+            </p>
+          {%- endif -%}
+        </div>
+
+        <!-- Product Tabs -->
+        <div class="product-tabs">
+          <div class="product-tabs__nav" role="tablist">
+            <button
+              class="product-tab-btn is-active"
+              role="tab"
+              data-tab-btn="description"
+              aria-selected="true"
+              aria-controls="tab-description">
+              Description
+            </button>
+            <button
+              class="product-tab-btn"
+              role="tab"
+              data-tab-btn="details"
+              aria-selected="false"
+              aria-controls="tab-details">
+              Details & Care
+            </button>
+            <button
+              class="product-tab-btn"
+              role="tab"
+              data-tab-btn="shipping"
+              aria-selected="false"
+              aria-controls="tab-shipping">
+              Shipping & Returns
+            </button>
+          </div>
+
+          <div class="product-tab-panel is-active" id="tab-description" role="tabpanel" data-tab-panel="description" aria-hidden="false" itemprop="description">
+            <div class="rte">{{ product.description }}</div>
+          </div>
+
+          <div class="product-tab-panel" id="tab-details" role="tabpanel" data-tab-panel="details" aria-hidden="true" hidden>
+            {%- if section.settings.details_content != blank -%}
+              <div class="rte">{{ section.settings.details_content }}</div>
+            {%- else -%}
+              <ul>
+                <li>Premium quality materials</li>
+                <li>Machine washable (cold water, gentle cycle)</li>
+                <li>Do not tumble dry</li>
+                <li>Model wears size S/M</li>
+              </ul>
+            {%- endif -%}
+          </div>
+
+          <div class="product-tab-panel" id="tab-shipping" role="tabpanel" data-tab-panel="shipping" aria-hidden="true" hidden>
+            {%- if section.settings.shipping_content != blank -%}
+              <div class="rte">{{ section.settings.shipping_content }}</div>
+            {%- else -%}
+              <ul>
+                <li><strong>Free standard shipping</strong> on orders over $100</li>
+                <li>Standard shipping: 3–5 business days</li>
+                <li>Express shipping: 1–2 business days</li>
+                <li>Free 30-day returns on unworn items</li>
+              </ul>
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- if section.settings.show_share -%}
+          <div class="product-share">
+            <span>Share:</span>
+            <div class="product-share__links">
+              <a class="product-share__link" href="https://www.facebook.com/sharer.php?u={{ canonical_url | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Facebook">
+                {%- render 'icon', icon: 'facebook' -%}
+              </a>
+              <a class="product-share__link" href="https://twitter.com/intent/tweet?url={{ canonical_url | url_encode }}&text={{ product.title | url_encode }}" target="_blank" rel="noopener" aria-label="Share on Twitter">
+                {%- render 'icon', icon: 'twitter' -%}
+              </a>
+              <a class="product-share__link" href="https://pinterest.com/pin/create/button/?url={{ canonical_url | url_encode }}&description={{ product.title | url_encode }}{% if product.featured_image %}&media={{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}" target="_blank" rel="noopener" aria-label="Pin on Pinterest">
+                {%- render 'icon', icon: 'pinterest' -%}
+              </a>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Sticky Mobile ATC -->
+<div class="sticky-atc" id="sticky-atc" aria-hidden="true">
+  <div class="sticky-atc__info">
+    <p class="sticky-atc__title">{{ product.title }}</p>
+    <p class="sticky-atc__price">{{ product.selected_or_first_available_variant.price | money }}</p>
+  </div>
+  <button class="btn btn--primary btn--sm" data-sticky-atc {% unless product.available %}disabled{% endunless %}>
+    {%- if product.available -%}Add to Cart{%- else -%}Sold Out{%- endif -%}
+  </button>
+</div>
+
+{% schema %}
+{
+  "name": "Product Main",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show Vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show Rating",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share",
+      "label": "Show Share Buttons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_buy_now",
+      "label": "Show Buy Now Button",
+      "default": true
+    },
+    {
+      "type": "richtext",
+      "id": "details_content",
+      "label": "Details & Care Content"
+    },
+    {
+      "type": "richtext",
+      "id": "shipping_content",
+      "label": "Shipping & Returns Content"
+    }
+  ]
+}
+{% endschema %}

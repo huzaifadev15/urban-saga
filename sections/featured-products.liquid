@@ -1,0 +1,108 @@
+<section class="section featured-products" id="shopify-section-{{ section.id }}">
+  <div class="container">
+    {%- if section.settings.heading != blank -%}
+      <div class="section-header">
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="section-header__eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        <h2 class="section-header__title">{{ section.settings.heading }}</h2>
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-header__subtitle">{{ section.settings.subheading }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- assign product_list = section.settings.collection.products | default: section.settings.products -%}
+
+    <div class="product-grid product-grid--4">
+      {%- if product_list != blank -%}
+        {%- for product in product_list limit: section.settings.products_to_show -%}
+          {%- render 'product-card', product: product, show_quick_add: section.settings.show_quick_add -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..4) -%}
+          <div class="product-card">
+            <div class="product-card__media skeleton" style="aspect-ratio:3/4"></div>
+            <div class="product-card__info">
+              <div class="skeleton" style="height:14px;width:60%;margin-bottom:.5rem"></div>
+              <div class="skeleton" style="height:18px;width:80%;margin-bottom:.5rem"></div>
+              <div class="skeleton" style="height:16px;width:40%"></div>
+            </div>
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+
+    {%- if section.settings.show_view_all and section.settings.collection != blank -%}
+      <div style="text-align:center;margin-top:2.5rem">
+        <a href="{{ section.settings.collection.url }}" class="btn btn--ghost">
+          {{ section.settings.view_all_text | default: 'View All' }} →
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Featured Products",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Bestsellers"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Most Loved Pieces"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Styles our community keeps coming back to."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "Products to Show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show Quick Add Button",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_view_all",
+      "label": "Show View All Button",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "view_all_text",
+      "label": "View All Text",
+      "default": "View All"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured Products"
+    }
+  ]
+}
+{% endschema %}

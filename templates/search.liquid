@@ -1,0 +1,72 @@
+{% render 'breadcrumbs' %}
+
+<div class="section">
+  <div class="container">
+    <div class="section-header">
+      <h1 class="section-header__title">
+        {%- if search.performed -%}
+          Search results for "{{ search.terms }}"
+        {%- else -%}
+          Search
+        {%- endif -%}
+      </h1>
+    </div>
+
+    <form action="/search" method="get" role="search" style="max-width:540px;margin:0 auto 3rem">
+      <div style="display:flex;border:2px solid rgba(0,0,0,.15);border-radius:6px;overflow:hidden">
+        <input
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="Search products, collections…"
+          class="form-input"
+          style="border:none;border-radius:0;flex:1"
+          aria-label="Search"
+          autocomplete="off">
+        <input type="hidden" name="type" value="product">
+        <button type="submit" class="btn btn--dark" style="border-radius:0;padding:.75rem 1.5rem" aria-label="Search">
+          {%- render 'icon', icon: 'search' -%}
+        </button>
+      </div>
+    </form>
+
+    {%- if search.performed -%}
+      {%- if search.results.size > 0 -%}
+        <p style="text-align:center;margin-bottom:2rem;color:var(--color-text-muted);font-size:.875rem">
+          {{ search.results_count }} result{% unless search.results_count == 1 %}s{% endunless %} for "{{ search.terms }}"
+        </p>
+        <div class="product-grid product-grid--4">
+          {%- for item in search.results -%}
+            {%- if item.object_type == 'product' -%}
+              {%- render 'product-card', product: item, show_quick_add: true -%}
+            {%- elsif item.object_type == 'article' -%}
+              <article class="article-card">
+                <div class="article-card__image" style="aspect-ratio:3/2">
+                  {%- if item.image -%}
+                    <a href="{{ item.url }}">
+                      <img src="{{ item.image | image_url: width: 400 }}" alt="{{ item.title | escape }}" loading="lazy">
+                    </a>
+                  {%- endif -%}
+                </div>
+                <h3 class="article-card__title" style="font-size:1rem">
+                  <a href="{{ item.url }}">{{ item.title }}</a>
+                </h3>
+              </article>
+            {%- elsif item.object_type == 'page' -%}
+              <div style="padding:1.25rem;border:1px solid rgba(0,0,0,.07);border-radius:8px">
+                <h3 style="font-size:1rem;margin-bottom:.5rem"><a href="{{ item.url }}">{{ item.title }}</a></h3>
+                <p style="font-size:.85rem;color:var(--color-text-muted)">{{ item.content | strip_html | truncate: 100 }}</p>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- else -%}
+        <div style="text-align:center;padding:3rem">
+          <p style="font-size:1.1rem;margin-bottom:1rem">No results found for "{{ search.terms }}"</p>
+          <p style="color:var(--color-text-muted);margin-bottom:2rem">Try a different search term or browse our collections.</p>
+          <a href="/collections/all" class="btn btn--dark">Browse All Products</a>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>

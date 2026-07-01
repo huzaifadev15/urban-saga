@@ -1,0 +1,64 @@
+<div class="section">
+  <div class="container">
+    <div style="max-width:900px;margin-inline:auto">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem">
+        <h1 style="font-size:1.75rem">My Account</h1>
+        <a href="/account/logout" class="btn btn--ghost btn--sm">Log Out</a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr;gap:2rem">
+        <!-- Customer Info -->
+        <div style="background:#fafafa;border:1px solid rgba(0,0,0,.07);border-radius:10px;padding:1.75rem">
+          <h2 style="font-size:1rem;margin-bottom:1rem;text-transform:uppercase;letter-spacing:.07em;font-size:.85rem">Account Details</h2>
+          <p style="font-weight:600">{{ customer.name }}</p>
+          <p style="color:var(--color-text-muted);font-size:.875rem">{{ customer.email }}</p>
+          {%- if customer.default_address -%}
+            <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,.08);font-size:.875rem;color:var(--color-text-muted)">
+              {{ customer.default_address.formatted | newline_to_br }}
+            </div>
+          {%- endif -%}
+          <a href="/account/addresses" class="form-link" style="display:inline-block;margin-top:.75rem;font-size:.875rem">Manage addresses →</a>
+        </div>
+
+        <!-- Orders -->
+        <div>
+          <h2 style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:1.25rem">Order History</h2>
+          {%- if customer.orders.size > 0 -%}
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:.875rem">
+                <thead>
+                  <tr style="border-bottom:2px solid rgba(0,0,0,.1)">
+                    <th style="text-align:left;padding:.6rem;font-weight:600">Order</th>
+                    <th style="text-align:left;padding:.6rem;font-weight:600">Date</th>
+                    <th style="text-align:left;padding:.6rem;font-weight:600">Payment</th>
+                    <th style="text-align:left;padding:.6rem;font-weight:600">Fulfillment</th>
+                    <th style="text-align:right;padding:.6rem;font-weight:600">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {%- for order in customer.orders -%}
+                    <tr style="border-bottom:1px solid rgba(0,0,0,.06)">
+                      <td style="padding:.75rem .6rem">
+                        <a href="{{ order.customer_url }}" class="form-link">#{{ order.name }}</a>
+                      </td>
+                      <td style="padding:.75rem .6rem;color:var(--color-text-muted)">{{ order.created_at | date: "%b %d, %Y" }}</td>
+                      <td style="padding:.75rem .6rem">
+                        <span class="badge {% if order.financial_status == 'paid' %}badge--new{% else %}badge--soldout{% endif %}">
+                          {{ order.financial_status_label }}
+                        </span>
+                      </td>
+                      <td style="padding:.75rem .6rem;color:var(--color-text-muted)">{{ order.fulfillment_status_label }}</td>
+                      <td style="padding:.75rem .6rem;text-align:right;font-weight:600">{{ order.total_price | money }}</td>
+                    </tr>
+                  {%- endfor -%}
+                </tbody>
+              </table>
+            </div>
+          {%- else -%}
+            <p style="color:var(--color-text-muted)">You haven't placed any orders yet. <a href="/collections/all" class="form-link">Start shopping</a></p>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

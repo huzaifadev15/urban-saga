@@ -1,0 +1,12 @@
+<link rel="preload" href="{{ 'urban-saga.css' | asset_url }}" as="style">
+<link rel="preload" href="{{ 'urban-saga.js' | asset_url }}" as="script">
+{%- if settings.logo -%}
+  <link rel="preload" as="image" href="{{ settings.logo | image_url: width: 320 }}">
+{%- endif -%}
+{%- if template.name == 'index' -%}
+  {%- for section in sections -%}
+    {%- if section.type == 'hero' and section.settings.image -%}
+      <link rel="preload" as="image" href="{{ section.settings.image | image_url: width: 1200 }}" imagesrcset="{{ section.settings.image | image_url: width: 400 }} 400w, {{ section.settings.image | image_url: width: 800 }} 800w, {{ section.settings.image | image_url: width: 1200 }} 1200w" imagesizes="100vw">
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
