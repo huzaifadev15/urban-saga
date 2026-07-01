@@ -25,45 +25,5 @@
     "social_twitter": "",
     "social_tiktok": "",
     "social_pinterest": ""
-  },
-  "sections": {
-    "header": {
-      "type": "header",
-      "settings": {
-        "menu": "main-menu",
-        "show_announcement": true,
-        "announcement_text": "Free shipping on orders over $100 · New arrivals weekly"
-      }
-    },
-    "footer": {
-      "type": "footer",
-      "blocks": {
-        "shop_links": {
-          "type": "link_list",
-          "settings": {
-            "heading": "Shop",
-            "menu": "main-menu"
-          }
-        },
-        "help_links": {
-          "type": "link_list",
-          "settings": {
-            "heading": "Help",
-            "menu": "footer"
-          }
-        },
-        "contact": {
-          "type": "text",
-          "settings": {
-            "heading": "Contact",
-            "content": "<p>hello@urbansaga.com<br>Mon–Fri 9am–6pm EST</p>"
-          }
-        }
-      },
-      "block_order": ["shop_links", "help_links", "contact"],
-      "settings": {
-        "show_powered_by": false
-      }
-    }
   }
 }

@@ -5,3 +5,8 @@
 *.log
 node_modules/
 README.md
+shopify.theme.toml
+*.tmp
+*.tmp.*
+.*.tmp
+**/*.tmp.*

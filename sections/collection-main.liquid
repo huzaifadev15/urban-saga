@@ -1,5 +1,7 @@
 {%- render 'breadcrumbs' -%}
 
+{%- paginate collection.products by section.settings.products_per_page -%}
+
 <section class="section" id="shopify-section-{{ section.id }}">
   <div class="container">
 
@@ -8,8 +10,8 @@
       {%- if collection.image -%}
         <div style="aspect-ratio:5/1;overflow:hidden;border-radius:10px;margin-bottom:1.5rem;background:var(--color-primary)">
           <img
-            src="{{ collection.image | image_url: width: 1280 }}"
-            srcset="{{ collection.image | image_url: width: 640 }} 640w, {{ collection.image | image_url: width: 1280 }} 1280w"
+            src="{{ collection.image | image_url: width: 1200 }}"
+            srcset="{{ collection.image | image_url: width: 600 }} 600w, {{ collection.image | image_url: width: 1200 }} 1200w"
             sizes="100vw"
             alt="{{ collection.title | escape }}"
             loading="lazy"
@@ -28,7 +30,7 @@
 
     <div class="collection-layout">
 
-      <!-- Sidebar Filters (desktop) -->
+      <!-- Sidebar Filters -->
       <aside class="filters-sidebar" id="filters-sidebar" aria-label="Filters">
         <h2 style="font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:1.25rem">Filters</h2>
 
@@ -37,7 +39,7 @@
             <p class="filter-group__title">{{ filter.label }}</p>
 
             {%- if filter.type == 'price_range' -%}
-              <div style="display:flex;gap:.5rem;align-items:center;font-size:.875rem">
+              <div style="display:flex;gap:.5rem;align-items:center">
                 <input
                   type="number"
                   name="{{ filter.min_value.param_name }}"
@@ -47,7 +49,7 @@
                   min="0"
                   max="{{ filter.range_max | divided_by: 100 }}"
                   style="width:80px;padding:.4rem .6rem;border:1px solid rgba(0,0,0,.15);border-radius:4px;font-size:.8rem">
-                <span>–</span>
+                <span>-</span>
                 <input
                   type="number"
                   name="{{ filter.max_value.param_name }}"
@@ -58,7 +60,6 @@
                   max="{{ filter.range_max | divided_by: 100 }}"
                   style="width:80px;padding:.4rem .6rem;border:1px solid rgba(0,0,0,.15);border-radius:4px;font-size:.8rem">
               </div>
-
             {%- elsif filter.type == 'list' -%}
               <ul role="list" style="list-style:none">
                 {%- for value in filter.values -%}
@@ -82,29 +83,33 @@
 
         {%- if collection.filters.size > 0 -%}
           <div style="display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap">
-            <button type="button" class="btn btn--dark btn--sm" onclick="window.location.href='{{ collection.url }}'">Apply Filters</button>
-            {%- if collection.filters | where: 'active_values.size', 0 | size != collection.filters.size -%}
+            <a href="{{ collection.url }}" class="btn btn--dark btn--sm">Apply</a>
+            {%- assign has_active_filters = false -%}
+            {%- for af in collection.filters -%}
+              {%- if af.active_values.size > 0 -%}
+                {%- assign has_active_filters = true -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if has_active_filters -%}
               <a href="{{ collection.url }}" class="btn btn--ghost btn--sm">Clear All</a>
             {%- endif -%}
           </div>
         {%- endif -%}
       </aside>
 
-      <!-- Products -->
+      <!-- Products Column -->
       <div>
+
         <!-- Toolbar -->
         <div class="collection-toolbar">
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
-            <button class="btn btn--ghost btn--sm md:hidden" data-filter-toggle aria-controls="filters-sidebar">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline;margin-right:.3rem"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+            <button class="btn btn--ghost btn--sm" data-filter-toggle aria-controls="filters-sidebar">
               Filters
             </button>
-
-            <!-- Active filters -->
             {%- for filter in collection.filters -%}
               {%- for value in filter.active_values -%}
                 <a href="{{ value.url_to_remove }}" class="btn btn--ghost btn--sm" style="font-size:.75rem">
-                  {{ filter.label }}: {{ value.label }} ✕
+                  {{ filter.label }}: {{ value.label }} x
                 </a>
               {%- endfor -%}
             {%- endfor -%}
@@ -112,20 +117,24 @@
 
           <div style="display:flex;align-items:center;gap:.75rem;flex-wrap:wrap">
             <p class="collection-toolbar__count">
-              <span aria-live="polite">{{ collection.products_count }} products</span>
+              <span>{{ collection.products_count }} products</span>
             </p>
             {%- if section.settings.show_sort -%}
               <div>
                 <label for="sort-by" class="visually-hidden">Sort by</label>
-                <select
-                  id="sort-by"
-                  name="sort_by"
-                  class="sort-select"
-                  onchange="window.location.href = window.location.pathname + '?sort_by=' + this.value + '{{ collection.url | split: '?' | last | prepend: '&' }}'">
-                  {%- assign sort_options = 'manual,best-selling,title-ascending,title-descending,price-ascending,price-descending,created-descending,created-ascending' | split: ',' -%}
-                  {%- assign sort_labels = 'Featured,Best Selling,A–Z,Z–A,Price: Low–High,Price: High–Low,Newest,Oldest' | split: ',' -%}
+                {%- assign sort_options = 'manual,best-selling,title-ascending,title-descending,price-ascending,price-descending,created-descending,created-ascending' | split: ',' -%}
+                {%- assign sort_labels = 'Featured,Best Selling,A-Z,Z-A,Price: Low to High,Price: High to Low,Newest,Oldest' | split: ',' -%}
+                {%- assign collection_base_url = collection.url | split: '?' | first -%}
+                <select id="sort-by" name="sort_by" class="sort-select" onchange="window.location.href=this.value">
                   {%- for opt in sort_options -%}
-                    <option value="{{ opt }}" {% if collection.sort_by == opt or collection.default_sort_by == opt and collection.sort_by == blank %}selected{% endif %}>
+                    {%- assign opt_url = collection_base_url | append: '?sort_by=' | append: opt -%}
+                    {%- assign is_active = false -%}
+                    {%- if collection.sort_by == opt -%}
+                      {%- assign is_active = true -%}
+                    {%- elsif collection.sort_by == blank and collection.default_sort_by == opt -%}
+                      {%- assign is_active = true -%}
+                    {%- endif -%}
+                    <option value="{{ opt_url }}"{% if is_active %} selected{% endif %}>
                       {{ sort_labels[forloop.index0] }}
                     </option>
                   {%- endfor -%}
@@ -135,37 +144,40 @@
           </div>
         </div>
 
+        <!-- Product Grid -->
         {%- if collection.products.size > 0 -%}
           <div class="product-grid product-grid--{{ section.settings.columns_desktop }}">
-            {%- paginate collection.products by section.settings.products_per_page -%}
-              {%- for product in collection.products -%}
-                {%- render 'product-card', product: product, show_quick_add: section.settings.show_quick_add -%}
-              {%- endfor -%}
-
-              <!-- Pagination -->
-              {%- if paginate.pages > 1 -%}
-                <div class="pagination" style="grid-column:1/-1" role="navigation" aria-label="Pagination">
-                  {%- if paginate.previous -%}
-                    <a href="{{ paginate.previous.url }}" class="pagination__item" aria-label="Previous page">
-                      {%- render 'icon', icon: 'chevron-left' -%}
-                    </a>
-                  {%- endif -%}
-                  {%- for part in paginate.parts -%}
-                    {%- if part.is_link -%}
-                      <a href="{{ part.url }}" class="pagination__item">{{ part.title }}</a>
-                    {%- else -%}
-                      <span class="pagination__item{% if part.title == paginate.current_page %} is-active{% endif %}" aria-current="{% if part.title == paginate.current_page %}page{% endif %}">{{ part.title }}</span>
-                    {%- endif -%}
-                  {%- endfor -%}
-                  {%- if paginate.next -%}
-                    <a href="{{ paginate.next.url }}" class="pagination__item" aria-label="Next page">
-                      {%- render 'icon', icon: 'chevron-right' -%}
-                    </a>
-                  {%- endif -%}
-                </div>
-              {%- endif -%}
-            {%- endpaginate -%}
+            {%- for product in collection.products -%}
+              {%- render 'product-card', product: product, show_quick_add: section.settings.show_quick_add -%}
+            {%- endfor -%}
           </div>
+
+          <!-- Pagination -->
+          {%- if paginate.pages > 1 -%}
+            <nav class="pagination" role="navigation" aria-label="Pagination" style="margin-top:3rem">
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}" class="pagination__item" aria-label="Previous page">
+                  {%- render 'icon', icon: 'chevron-left' -%}
+                </a>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}" class="pagination__item">{{ part.title }}</a>
+                {%- else -%}
+                  {%- if part.title == paginate.current_page -%}
+                    <span class="pagination__item is-active" aria-current="page">{{ part.title }}</span>
+                  {%- else -%}
+                    <span class="pagination__item">{{ part.title }}</span>
+                  {%- endif -%}
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if paginate.next -%}
+                <a href="{{ paginate.next.url }}" class="pagination__item" aria-label="Next page">
+                  {%- render 'icon', icon: 'chevron-right' -%}
+                </a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
 
         {%- else -%}
           <div style="text-align:center;padding:4rem 2rem;color:var(--color-text-muted)">
@@ -173,11 +185,13 @@
             <a href="/collections/all" class="btn btn--dark">Browse All Products</a>
           </div>
         {%- endif -%}
-      </div>
 
+      </div>
     </div>
   </div>
 </section>
+
+{%- endpaginate -%}
 
 {% schema %}
 {
